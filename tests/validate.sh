@@ -126,6 +126,11 @@ while IFS= read -r raw; do
                 *"git+https://github.com/fayaaz/VmodV.git"*"branch=main"*) ;;
                 *) fail "$recipe: source must track the VmodV main branch; got '$source'" ;;
             esac
+            # The base version tracks the pinned release so `-Si` and the
+            # .SRCINFO metadata agree; pacstall still appends the commit hash.
+            release_pkgver=$(sed -n 's/^pkgver="\(.*\)"/\1/p' "$ROOT/packages/vmodv/vmodv.pacscript")
+            [ "$pkgver" = "$release_pkgver" ] \
+                || fail "$recipe: pkgver '$pkgver' must match the vmodv recipe '$release_pkgver'"
             for relation in provides replaces breaks; do
                 case "$relation" in
                     provides) relation_value=$provides ;;

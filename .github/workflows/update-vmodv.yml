@@ -30,16 +30,17 @@ jobs:
           set -euo pipefail
           version=$(tools/bump-vmodv.sh --print-version)
           current=$(sed -n 's/^pkgver="\(.*\)"/\1/p' packages/vmodv/vmodv.pacscript)
+          git_current=$(sed -n 's/^pkgver="\(.*\)"/\1/p' packages/vmodv-git/vmodv-git.pacscript)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [ "$version" = "$current" ]; then
+          if [ "$version" = "$current" ] && [ "$version" = "$git_current" ]; then
             echo "stale=false" >> "$GITHUB_OUTPUT"
-            echo "vmodv is already at $current"
+            echo "recipes are already at $version"
           else
             echo "stale=true" >> "$GITHUB_OUTPUT"
-            echo "vmodv $current -> $version"
+            echo "vmodv $current -> $version; vmodv-git $git_current -> $version"
           fi
 
-      - name: Bump the recipe
+      - name: Bump the recipes
         if: steps.latest.outputs.stale == 'true'
         env:
           VERSION: ${{ steps.latest.outputs.version }}
@@ -57,6 +58,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/vmodv/vmodv.pacscript packages/vmodv/.SRCINFO srclist
+          git add packages/vmodv/vmodv.pacscript packages/vmodv/.SRCINFO \
+            packages/vmodv-git/vmodv-git.pacscript packages/vmodv-git/.SRCINFO \
+            srclist
           git commit -m "vmodv: bump to $VERSION"
           git push

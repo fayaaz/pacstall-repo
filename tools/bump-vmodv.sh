@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # Regenerate the pinned VmodV recipe from a VmodV release.
 #
-# The recipe pins one release and its artifact checksums: pacstall needs a
-# version and a SHA-256 per source entry, so it cannot derive them from the git
-# tags at install time. Run this after a VmodV release ships its artifacts and
-# commit the regenerated recipe here. No VmodV commit is needed.
+# The pinned recipe stores one release and its artifact checksums: pacstall
+# needs a version and a SHA-256 per source entry, so it cannot derive them from
+# the git tags at install time. Run this after a VmodV release ships its
+# artifacts and commit the regenerated recipe here. No VmodV commit is needed.
+#
+# The source-built `vmodv-git` package tracks `main`. Pacstall appends the
+# commit hash to its version automatically, but its base `pkgver` is static, so
+# this tool also sets it to the same release. That keeps `pacstall -Si` and the
+# `.SRCINFO` metadata reporting the right upstream version.
 #
 # Usage:
 #   tools/bump-vmodv.sh                     # latest published release
 #   tools/bump-vmodv.sh --version 2.51.0    # explicit release
-#   tools/bump-vmodv.sh --check             # exit 1 if the recipe is stale
+#   tools/bump-vmodv.sh --check             # exit 1 if either recipe is stale
 #   tools/bump-vmodv.sh --stdout            # print instead of writing
 #   tools/bump-vmodv.sh --print-version     # print the latest release version
 #   tools/bump-vmodv.sh --asset-dir DIR     # use already-downloaded assets
@@ -24,7 +29,24 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 TARGET="$ROOT/packages/vmodv/vmodv.pacscript"
+GIT_TARGET="$ROOT/packages/vmodv-git/vmodv-git.pacscript"
 SLUG="fayaaz/VmodV"
+
+# The base version of the source-built package. Its `source` stays on `main`;
+# pacstall appends the commit hash, so only the base label needs bumping.
+git_recipe_version() {
+    [ -f "$GIT_TARGET" ] || return 0
+    sed -n 's/^pkgver="\(.*\)"/\1/p' "$GIT_TARGET"
+}
+
+update_git_recipe() {
+    [ -f "$GIT_TARGET" ] || return 0
+    local tmp
+    tmp=$(mktemp)
+    sed "s/^pkgver=\"[^\"]*\"/pkgver=\"${VERSION}\"/" "$GIT_TARGET" > "$tmp"
+    install -m 0644 "$tmp" "$GIT_TARGET"
+    rm -f "$tmp"
+}
 
 VERSION=""
 ASSET_DIR=""
@@ -37,7 +59,7 @@ usage() {
 Usage: tools/bump-vmodv.sh [options]
   --version VER      release version to pin (default: latest GitHub release)
   --asset-dir DIR    read the release assets from DIR instead of downloading
-  --check            compare the generated recipe with the committed one
+  --check            compare the generated recipes with the committed ones
   --stdout           print the generated recipe instead of writing it
   --print-version    print the resolved release version and exit
   -h, --help         show this help
@@ -185,9 +207,12 @@ if [ "$CHECK" -eq 1 ]; then
     if ! diff -u "$TARGET" "$WORKDIR/vmodv.pacscript"; then
         die "vmodv recipe is stale for v$VERSION; run tools/bump-vmodv.sh --version $VERSION"
     fi
+    actual_git=$(git_recipe_version)
+    [ "$actual_git" = "$VERSION" ] \
+        || die "vmodv-git recipe is stale for v$VERSION (has ${actual_git:-<none>}); run tools/bump-vmodv.sh --version $VERSION"
     bash "$ROOT/tools/gen-srcinfo.sh" --check \
         || die "srcinfo is stale for v$VERSION; run tools/gen-srcinfo.sh"
-    echo "vmodv recipe is up to date for v$VERSION" >&2
+    echo "vmodv and vmodv-git recipes are up to date for v$VERSION" >&2
     exit 0
 fi
 
@@ -198,5 +223,9 @@ fi
 
 mkdir -p "$(dirname "$TARGET")"
 install -m 0644 "$WORKDIR/vmodv.pacscript" "$TARGET"
+update_git_recipe
 bash "$ROOT/tools/gen-srcinfo.sh"
 echo "wrote $TARGET for v$VERSION"
+if [ -f "$GIT_TARGET" ]; then
+    echo "wrote $GIT_TARGET for v$VERSION"
+fi

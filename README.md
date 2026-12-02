@@ -56,21 +56,26 @@ workflow (`.github/workflows/update-vmodv.yml`) checks the latest VmodV release
 daily, regenerates the recipe, validates it and commits the bump here. It can
 also be run manually from the Actions tab. No VmodV commit is needed.
 
+The same bump updates the base `pkgver` of `vmodv-git`. Pacstall has no
+tag-derived `pkgver` (unlike Arch's `pkgver()`): its version is the static
+`pkgver` plus `~git<commit>` for `-git` packages. Keeping that base equal to the
+latest release tag means `pacstall -Si` and the generated `.SRCINFO` report the
+right upstream version; the package still builds `main` and still upgrades on
+every new commit.
+
 To bump by hand:
 
 ```bash
-tools/bump-vmodv.sh            # latest VmodV release
-tools/bump-vmodv.sh --check    # non-zero when the recipe is stale
+tools/bump-vmodv.sh            # latest VmodV release (both recipes)
+tools/bump-vmodv.sh --check    # non-zero when either recipe is stale
 tools/bump-vmodv.sh --print-version  # latest release version only
 ```
 
 Use `--version X.Y.Z` to pin a specific release, `--asset-dir DIR` to hash
-already-downloaded assets, or `--stdout` to print the recipe without writing it.
-The bump tool also regenerates the per-package `.SRCINFO` files and the root
-`srclist`, which pacstall's upgrade path and `-Si` read.
-
-`vmodv-git` does not need a version bump: it tracks the `main` branch and
-pacstall derives the `~git<commit>` suffix from the branch head.
+already-downloaded assets, or `--stdout` to print the pinned recipe without
+writing it. The bump tool also regenerates the per-package `.SRCINFO` files and
+the root `srclist`, which pacstall's upgrade path and `-Si` read.
+`tests/validate.sh` fails if the two recipes' `pkgver` values drift apart.
 
 ## Layout
 

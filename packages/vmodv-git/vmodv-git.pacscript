@@ -8,7 +8,8 @@
 #
 # This package tracks the `main` branch. Pacstall adds the eight-character git
 # commit to the version automatically, so a new commit is an upgrade even when
-# pkgver is unchanged.
+# pkgver is unchanged. The scheduled workflow keeps pkgver equal to the latest
+# VmodV release tag so `-Si` and .SRCINFO report the right upstream version.
 pkgname="vmodv-git"
 pkgver="2.51.0"
 pkgdesc="Modular audio visualiser with WebGPU/ISF scenes, built from the latest VmodV source"
