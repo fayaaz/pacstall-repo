@@ -32,6 +32,21 @@ TARGET="$ROOT/packages/vmodv/vmodv.pacscript"
 GIT_TARGET="$ROOT/packages/vmodv-git/vmodv-git.pacscript"
 SLUG="fayaaz/VmodV"
 
+# GitHub rate-limits the unauthenticated API from shared CI runners. Use a
+# token when one is available (the workflow passes GITHUB_TOKEN; `gh` sets
+# GH_TOKEN for local runs).
+github_api() {
+    local token="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+    if [ -n "$token" ]; then
+        curl -fsSL \
+            -H "Authorization: Bearer ${token}" \
+            -H "Accept: application/vnd.github+json" \
+            "$@"
+    else
+        curl -fsSL -H "Accept: application/vnd.github+json" "$@"
+    fi
+}
+
 # The base version of the source-built package. Its `source` stays on `main`;
 # pacstall appends the commit hash, so only the base label needs bumping.
 git_recipe_version() {
@@ -85,7 +100,7 @@ done
 
 if [ -z "$VERSION" ]; then
     command -v curl >/dev/null || die "curl is required to resolve the latest release"
-    VERSION=$(curl -fsSL "https://api.github.com/repos/${SLUG}/releases/latest" \
+    VERSION=$(github_api "https://api.github.com/repos/${SLUG}/releases/latest" \
         | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' \
         | head -n1)
     [ -n "$VERSION" ] || die "could not resolve the latest release from GitHub"

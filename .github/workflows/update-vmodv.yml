@@ -26,6 +26,8 @@ jobs:
 
       - name: Resolve the latest VmodV release
         id: latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           version=$(tools/bump-vmodv.sh --print-version)
@@ -44,6 +46,7 @@ jobs:
         if: steps.latest.outputs.stale == 'true'
         env:
           VERSION: ${{ steps.latest.outputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: tools/bump-vmodv.sh --version "$VERSION"
 
       - name: Validate
