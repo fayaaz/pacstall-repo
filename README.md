@@ -4,7 +4,7 @@ Pacstall repository for Fayaaz's packages.
 
 ## Install
 
-The repository's default branch is `master`, which is the branch pacstall
+The repository's default branch is `main`, which is the branch pacstall
 assumes for a bare GitHub URL. Add it once:
 
 ```bash
