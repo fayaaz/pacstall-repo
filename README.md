@@ -12,38 +12,65 @@ sudo pacstall -A https://github.com/fayaaz/pacstall-repo
 sudo pacstall -I vmodv
 ```
 
+`vmodv` installs the release artifact. To build VmodV from the latest `main`
+instead, install the source package:
+
+```bash
+sudo pacstall -I vmodv-git
+```
+
+`vmodv` and `vmodv-git` provide the same binaries and cannot be installed
+together.
+
 Upgrade and remove:
 
 ```bash
 sudo pacstall -Up
-sudo pacstall -R vmodv
+sudo pacstall -R vmodv        # or vmodv-git
 ```
 
 ## Packages
 
 | Package | Description |
 | --- | --- |
-| `vmodv` | VmodV audio visualiser (Ubuntu 24.04+ / Debian 13+, amd64 or arm64). |
+| `vmodv` | VmodV audio visualiser from the release `.deb`/AppImage (Ubuntu 24.04+ / Debian 13+, amd64 or arm64). |
+| `vmodv-git` | The same VmodV layout built from the latest `main` source. Heavy first build. |
 
-On **amd64** the VmodV recipe installs the release
+On **amd64** `vmodv` installs the release
 `VmodV-<version>-amd64-ubuntu24.04.deb`; pacstall downloads it and apt resolves
 the upstream dependency list, desktop entry and icon. The VmodV release has no
-arm64 `.deb`, so on **arm64** the recipe extracts the release AppImage under
-`/opt/vmodv` and adds the `modv`/`vmodv` launchers, desktop entry and icon.
+arm64 `.deb`, so on **arm64** it extracts the release AppImage under `/opt/vmodv`
+and adds the `modv`/`vmodv` launchers, desktop entry and icon.
+
+`vmodv-git` compiles `crates/Cargo.toml` with `cargo build --release` and
+installs the same `/usr/lib/vmodv` + `/usr/share/vmodv` layout. It pulls a
+stable Rust toolchain with `rustup` and downloads the crate graph, so the first
+build is substantially larger and slower than installing `vmodv`. Pacstall adds
+the source commit to the version automatically, so each new `main` commit is an
+upgrade.
 
 ## Updating VmodV
 
-The VmodV recipe pins one release and its artifact checksums. After a VmodV
-release ships the amd64 `.deb` and the arm64 AppImage, regenerate the recipe and
-commit it here — no VmodV commit is needed:
+The `vmodv` recipe pins one release and its artifact checksums. A scheduled
+workflow (`.github/workflows/update-vmodv.yml`) checks the latest VmodV release
+daily, regenerates the recipe, validates it and commits the bump here. It can
+also be run manually from the Actions tab. No VmodV commit is needed.
+
+To bump by hand:
 
 ```bash
 tools/bump-vmodv.sh            # latest VmodV release
 tools/bump-vmodv.sh --check    # non-zero when the recipe is stale
+tools/bump-vmodv.sh --print-version  # latest release version only
 ```
 
 Use `--version X.Y.Z` to pin a specific release, `--asset-dir DIR` to hash
 already-downloaded assets, or `--stdout` to print the recipe without writing it.
+The bump tool also regenerates the per-package `.SRCINFO` files and the root
+`srclist`, which pacstall's upgrade path and `-Si` read.
+
+`vmodv-git` does not need a version bump: it tracks the `main` branch and
+pacstall derives the `~git<commit>` suffix from the branch head.
 
 ## Layout
 
@@ -51,9 +78,13 @@ already-downloaded assets, or `--stdout` to print the recipe without writing it.
 | --- | --- |
 | `packagelist` | Package names pacstall can install from this repository. |
 | `packages/<name>/<name>.pacscript` | Recipe for each package. |
+| `packages/<name>/.SRCINFO` | Generated metadata used by `pacstall -Up`/`-Si`. |
+| `srclist` | Generated repository-wide metadata for `pacstall -Si`. |
 | `tools/bump-vmodv.sh` | Regenerates the pinned VmodV recipe from a release. |
+| `tools/gen-srcinfo.sh` | Regenerates `.SRCINFO` files and `srclist` from recipes. |
 | `tests/validate.sh` | Static repository and recipe checks, run in CI. |
 
-`tests/validate.sh` checks the layout, recipe syntax, package/version metadata
-and that each architecture's source and SHA-256 pair is present and shaped
-correctly. It does not download the release artifacts.
+`tests/validate.sh` checks the layout, recipe syntax, package/version metadata,
+each architecture's source and SHA-256 pair, and that `.SRCINFO`/`srclist` are
+up to date. It does not download the release artifacts; `tools/bump-vmodv.sh
+--check` does that for the pinned release.

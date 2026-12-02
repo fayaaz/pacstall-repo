@@ -11,6 +11,7 @@
 #   tools/bump-vmodv.sh --version 2.51.0    # explicit release
 #   tools/bump-vmodv.sh --check             # exit 1 if the recipe is stale
 #   tools/bump-vmodv.sh --stdout            # print instead of writing
+#   tools/bump-vmodv.sh --print-version     # print the latest release version
 #   tools/bump-vmodv.sh --asset-dir DIR     # use already-downloaded assets
 #
 # `--asset-dir` expects the two asset names exactly as attached to the release:
@@ -29,6 +30,7 @@ VERSION=""
 ASSET_DIR=""
 STDOUT=0
 CHECK=0
+PRINT_VERSION=0
 
 usage() {
     cat <<'EOF'
@@ -37,6 +39,7 @@ Usage: tools/bump-vmodv.sh [options]
   --asset-dir DIR    read the release assets from DIR instead of downloading
   --check            compare the generated recipe with the committed one
   --stdout           print the generated recipe instead of writing it
+  --print-version    print the resolved release version and exit
   -h, --help         show this help
 EOF
 }
@@ -52,6 +55,7 @@ while [ "$#" -gt 0 ]; do
         --asset-dir) ASSET_DIR="${2:?--asset-dir needs a value}"; shift 2 ;;
         --check)     CHECK=1; shift ;;
         --stdout)    STDOUT=1; shift ;;
+        --print-version) PRINT_VERSION=1; shift ;;
         -h|--help)   usage; exit 0 ;;
         *)           usage >&2; die "unknown argument: $1" ;;
     esac
@@ -67,6 +71,11 @@ fi
 
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
     || die "version must be X.Y.Z (got '$VERSION')"
+
+if [ "$PRINT_VERSION" -eq 1 ]; then
+    printf '%s\n' "$VERSION"
+    exit 0
+fi
 
 ASSET_AMD64="VmodV-${VERSION}-amd64-ubuntu24.04.deb"
 ASSET_ARM64="VmodV-${VERSION}-aarch64.AppImage"
@@ -173,11 +182,13 @@ render > "$WORKDIR/vmodv.pacscript"
 
 if [ "$CHECK" -eq 1 ]; then
     [ -f "$TARGET" ] || die "no committed recipe to check at $TARGET"
-    if diff -u "$TARGET" "$WORKDIR/vmodv.pacscript"; then
-        echo "vmodv recipe is up to date for v$VERSION" >&2
-        exit 0
+    if ! diff -u "$TARGET" "$WORKDIR/vmodv.pacscript"; then
+        die "vmodv recipe is stale for v$VERSION; run tools/bump-vmodv.sh --version $VERSION"
     fi
-    die "vmodv recipe is stale for v$VERSION; run tools/bump-vmodv.sh --version $VERSION"
+    bash "$ROOT/tools/gen-srcinfo.sh" --check \
+        || die "srcinfo is stale for v$VERSION; run tools/gen-srcinfo.sh"
+    echo "vmodv recipe is up to date for v$VERSION" >&2
+    exit 0
 fi
 
 if [ "$STDOUT" -eq 1 ]; then
@@ -187,4 +198,5 @@ fi
 
 mkdir -p "$(dirname "$TARGET")"
 install -m 0644 "$WORKDIR/vmodv.pacscript" "$TARGET"
+bash "$ROOT/tools/gen-srcinfo.sh"
 echo "wrote $TARGET for v$VERSION"
