@@ -34,7 +34,6 @@ pkgbase = vmodv-git
 	depends = gstreamer1.0-plugins-good
 	depends = gstreamer1.0-libav
 	depends = gstreamer1.0-pipewire
-	makedepends = rustup
 	makedepends = curl
 	makedepends = ca-certificates
 	makedepends = build-essential

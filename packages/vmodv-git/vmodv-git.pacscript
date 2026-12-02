@@ -36,7 +36,6 @@ depends=(
 )
 
 makedepends=(
-    "rustup"
     "curl"
     "ca-certificates"
     "build-essential"
@@ -60,15 +59,20 @@ external_connection=true
 build() {
     cd "VmodV"
 
-    # Keep both the toolchain and the crate cache inside the build directory:
-    # the pacstall sandbox has a read-only home. Exporting PATH here (rather
-    # than in prepare) matters because each pacstall function runs separately.
+    # Use the official rustup installer rather than the distro `rustup`
+    # package: the distro binary expects to live in CARGO_HOME, while the
+    # installer puts its shims there. Keep both the toolchain and the crate
+    # cache inside the build directory because the pacstall sandbox has a
+    # read-only home. Exporting PATH here (rather than in prepare) matters
+    # because each pacstall function runs separately.
     export RUSTUP_HOME="${srcdir}/.rustup"
     export CARGO_HOME="${srcdir}/.cargo"
     export PATH="${CARGO_HOME}/bin:${PATH}"
 
-    rustup toolchain install stable --profile minimal
-    rustup default stable
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+        -o "${srcdir}/rustup-init.sh"
+    sh "${srcdir}/rustup-init.sh" -y --profile minimal \
+        --default-toolchain stable --no-modify-path
 
     cargo build --locked --release \
         --manifest-path crates/Cargo.toml \

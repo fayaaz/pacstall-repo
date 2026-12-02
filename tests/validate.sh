@@ -135,8 +135,8 @@ while IFS= read -r raw; do
                 has_word "$relation_value" "vmodv" \
                     || fail "$recipe: $relation must include vmodv; got '$relation_value'"
             done
-            has_word "$makedepends" "rustup" \
-                || fail "$recipe: makedepends must include rustup"
+            has_word "$makedepends" "curl" \
+                || fail "$recipe: makedepends must include curl (rustup-init)"
             has_word "$makedepends" "libgstreamer1.0-dev" \
                 || fail "$recipe: makedepends must include libgstreamer1.0-dev"
             has_word "$depends" "libvulkan1" \
