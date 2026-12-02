@@ -1,0 +1,33 @@
+name: Validate pacstall repository
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Static repository checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate layout and recipes
+        run: bash tests/validate.sh
+
+  freshness:
+    name: Check the pinned VmodV release
+    # Downloads the amd64 .deb and arm64 AppImage from the latest release, so
+    # keep it off push/PR and run it on demand.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check the recipe against the latest release
+        run: tools/bump-vmodv.sh --check
