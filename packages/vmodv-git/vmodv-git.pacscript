@@ -11,7 +11,7 @@
 # pkgver is unchanged. The scheduled workflow keeps pkgver equal to the latest
 # VmodV release tag so `-Si` and .SRCINFO report the right upstream version.
 pkgname="vmodv-git"
-pkgver="2.51.0"
+pkgver="2.51.1"
 pkgdesc="Modular audio visualiser with WebGPU/ISF scenes, built from the latest VmodV source"
 url="https://github.com/fayaaz/VmodV"
 license=("MIT")
