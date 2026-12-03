@@ -6,12 +6,20 @@
 # Rust toolchain with rustup and compiles the workspace with cargo, so the
 # first build downloads a toolchain plus crates and takes a while.
 #
+# Because the package is compiled on the machine that installs it, the build is
+# tuned for that CPU: `-C target-cpu=native` lets rustc use the host's full
+# instruction set and tuning model (e.g. znver5 plus AVX-512 on a Zen 5). The
+# resulting binary is not portable, which is fine for a normal `pacstall -I`
+# but means a `pacstall -B` .deb should not be copied to a different machine.
+#
 # This package tracks the `main` branch. Pacstall adds the eight-character git
 # commit to the version automatically, so a new commit is an upgrade even when
 # pkgver is unchanged. The scheduled workflow keeps pkgver equal to the latest
 # VmodV release tag so `-Si` and .SRCINFO report the right upstream version.
 pkgname="vmodv-git"
 pkgver="2.51.1"
+# Recipe revision 2 adds native codegen; bump for later build changes.
+pkgrel=2
 pkgdesc="Modular audio visualiser with WebGPU/ISF scenes, built from the latest VmodV source"
 url="https://github.com/fayaaz/VmodV"
 license=("MIT")
@@ -75,7 +83,14 @@ build() {
     sh "${srcdir}/rustup-init.sh" -y --profile minimal \
         --default-toolchain stable --no-modify-path
 
-    cargo build --locked --release \
+    # This package only ever runs on the machine that compiles it, so build for
+    # that CPU instead of the generic x86-64/arm64 baseline. One codegen unit
+    # lets rustc optimise across the whole crate; it costs build time, which is
+    # acceptable for a package that is already a long source build.
+    export RUSTFLAGS="-C target-cpu=native"
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+
+    cargo build --locked --release -j"${NCPU}" \
         --manifest-path crates/Cargo.toml \
         -p modv-app --bin modv
 }

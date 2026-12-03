@@ -34,7 +34,7 @@ sudo pacstall -R vmodv        # or vmodv-git
 | Package | Description |
 | --- | --- |
 | `vmodv` | VmodV audio visualiser from the release `.deb`/AppImage (Ubuntu 24.04+ / Debian 13+, amd64 or arm64). |
-| `vmodv-git` | The same VmodV layout built from the latest `main` source. Heavy first build. |
+| `vmodv-git` | The same VmodV layout built from the latest `main` source and tuned for the installing machine's CPU. Heavy first build. |
 
 On **amd64** `vmodv` installs the release
 `VmodV-<version>-amd64-ubuntu24.04.deb`; pacstall downloads it and apt resolves
@@ -48,6 +48,12 @@ stable Rust toolchain with `rustup` and downloads the crate graph, so the first
 build is substantially larger and slower than installing `vmodv`. Pacstall adds
 the source commit to the version automatically, so each new `main` commit is an
 upgrade.
+
+`vmodv-git` is built for the machine that compiles it: `RUSTFLAGS` adds
+`-C target-cpu=native`, so the binary uses the host's full instruction set and
+tuning model. It will not run on a CPU without those features, so use `vmodv`
+if you need a portable install, and do not copy a `pacstall -B` build to
+another machine.
 
 ## Updating VmodV
 

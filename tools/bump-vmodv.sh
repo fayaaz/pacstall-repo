@@ -58,7 +58,10 @@ update_git_recipe() {
     [ -f "$GIT_TARGET" ] || return 0
     local tmp
     tmp=$(mktemp)
-    sed "s/^pkgver=\"[^\"]*\"/pkgver=\"${VERSION}\"/" "$GIT_TARGET" > "$tmp"
+    # A new upstream version resets the recipe revision (pacscript 101: drop
+    # pkgrel when pkgver changes); the next local build change bumps it again.
+    sed -e "s/^pkgver=\"[^\"]*\"/pkgver=\"${VERSION}\"/" \
+        -e '/^pkgrel=/d' "$GIT_TARGET" > "$tmp"
     install -m 0644 "$tmp" "$GIT_TARGET"
     rm -f "$tmp"
 }
