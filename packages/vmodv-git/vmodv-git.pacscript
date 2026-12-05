@@ -17,7 +17,7 @@
 # pkgver is unchanged. The scheduled workflow keeps pkgver equal to the latest
 # VmodV release tag so `-Si` and .SRCINFO report the right upstream version.
 pkgname="vmodv-git"
-pkgver="2.53.1"
+pkgver="2.55.0"
 # Recipe revision 2 adds native codegen; bump for later build changes.
 pkgdesc="Modular audio visualiser with WebGPU/ISF scenes, built from the latest VmodV source"
 url="https://github.com/fayaaz/VmodV"

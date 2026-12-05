@@ -117,8 +117,8 @@ while IFS= read -r raw; do
                 *) fail "$recipe: source_amd64 must be the v$pkgver amd64 .deb; got '$source_amd64'" ;;
             esac
             case "$source_arm64" in
-                *"/v${pkgver}/VmodV-${pkgver}-aarch64.AppImage") ;;
-                *) fail "$recipe: source_arm64 must be the v$pkgver aarch64 AppImage; got '$source_arm64'" ;;
+                *"/v${pkgver}/VmodV-${pkgver}-arm64-ubuntu24.04.deb") ;;
+                *) fail "$recipe: source_arm64 must be the v$pkgver arm64 .deb; got '$source_arm64'" ;;
             esac
             ;;
         vmodv-git)

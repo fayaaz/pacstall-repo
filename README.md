@@ -33,14 +33,14 @@ sudo pacstall -R vmodv        # or vmodv-git
 
 | Package | Description |
 | --- | --- |
-| `vmodv` | VmodV audio visualiser from the release `.deb`/AppImage (Ubuntu 24.04+ / Debian 13+, amd64 or arm64). |
+| `vmodv` | VmodV audio visualiser from the release `.deb` (Ubuntu 24.04+ / Debian 13+, amd64 or arm64). |
 | `vmodv-git` | The same VmodV layout built from the latest `main` source and tuned for the installing machine's CPU. Heavy first build. |
 
-On **amd64** `vmodv` installs the release
-`VmodV-<version>-amd64-ubuntu24.04.deb`; pacstall downloads it and apt resolves
-the upstream dependency list, desktop entry and icon. The VmodV release has no
-arm64 `.deb`, so on **arm64** it extracts the release AppImage under `/opt/vmodv`
-and adds the `modv`/`vmodv` launchers, desktop entry and icon.
+`vmodv` installs the release `.deb` for the host architecture:
+`VmodV-<version>-amd64-ubuntu24.04.deb` on **amd64** and
+`VmodV-<version>-arm64-ubuntu24.04.deb` on **arm64**. Pacstall downloads the
+matching package and apt resolves the upstream dependency list, desktop entry
+and icon.
 
 `vmodv-git` compiles `crates/Cargo.toml` with `cargo build --release` and
 installs the same `/usr/lib/vmodv` + `/usr/share/vmodv` layout. It pulls a
