@@ -1,14 +1,14 @@
 pkgbase = vmodv
-	pkgver = 2.57.3
+	pkgver = 2.64.0
 	pkgdesc = Modular audio visualiser with WebGPU/ISF scenes and live audio analysis
 	url = https://github.com/fayaaz/VmodV
 	arch = amd64
 	arch = arm64
 	license = MIT
 	maintainer = Fayaaz <fayaaz.ahmed@gmail.com>
-	source_amd64 = https://github.com/fayaaz/VmodV/releases/download/v2.57.3/VmodV-2.57.3-amd64-ubuntu24.04.deb
-	source_arm64 = https://github.com/fayaaz/VmodV/releases/download/v2.57.3/VmodV-2.57.3-arm64-ubuntu24.04.deb
-	sha256sums_amd64 = 4f978c6fa02c53884ae8292966ec01c041490f4bc76fef0c40b578097dc3bb27
-	sha256sums_arm64 = 25dad701446ed73bbd2e65d1143a27a40f4f1372b8c21a06ebe4a7ec349350e4
+	source_amd64 = https://github.com/fayaaz/VmodV/releases/download/v2.64.0/VmodV-2.64.0-amd64-ubuntu24.04.deb
+	source_arm64 = https://github.com/fayaaz/VmodV/releases/download/v2.64.0/VmodV-2.64.0-arm64-ubuntu24.04.deb
+	sha256sums_amd64 = fd42f1c35616915bd0f2de91330df9a0bdadb088d169511c4b94edf4ce77033a
+	sha256sums_arm64 = 93686c15405c45667dda53db5edae1b082c4d62a3ec6c09e1df9d979488ddf93
 
 pkgname = vmodv
