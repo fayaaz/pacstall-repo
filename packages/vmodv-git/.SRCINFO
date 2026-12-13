@@ -1,5 +1,5 @@
 pkgbase = vmodv-git
-	pkgver = 3.7.4
+	pkgver = 3.9.0
 	pkgdesc = Modular audio visualiser with WebGPU/ISF scenes, built from the latest VmodV source
 	url = https://github.com/fayaaz/VmodV
 	arch = amd64
